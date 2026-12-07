@@ -1,32 +1,40 @@
-# [Prosjektnavn]-[Årstall]
+# Norsk hekkefuglovervåking - 2026
 
-_Vennligst fyll ut denne README.md-malen i henhold til instruksjonene. Gjør prosjektspesifikke tilpasninger der det er nødvendig. Fjern alle instruksjoner og kommentarer når du er ferdig._
+Kode og dokumentasjon for klargjøring av analysegrunnlag og beregning av artsindekser og flerartsindekser.
 
-- **Norsk tittel**: [Prosjektnavn]-[Årstall]
+- **Norsk tittel**: Norsk hekkefuglovervåking - 2026
 - **Prosjekteier**: Miljødirektoratet
-- **Oppdragstaker**: [Oppdragstaker]
-- **Leveringsdato**: [Leveringsdato]
+- **Oppdragstaker**: Norsk institutt for naturforskning (NINA), i samarbeid med BirdLife Norge
+- **Leveringsdato**: 31.12.2026
 - **Nedlastingslenke:** [dataleveranser.miljodirektoratet.no/nedlasting/leveranse-id](https://dataleveranser.miljodirektoratet.no/nedlasting/<leveranse-id>) _Fyll inn URL til nedlastingssiden for leveransen i Dataleveranse-applikasjonen (kun for offentlige leveranser)._
 
 Kort beskrivelse av formål og innhold i repoet.
 
-- **English**:
-- **Norwegian**:
-
-Eksempel: "Beregninger av bestandsindekser og flerartsindekser i Norsk hekkefuglovervåking 2026"
+- **English**: Code and documentation for preparing analysis data and calculating species-specific population indices and multi-species indicators for the Norwegian breeding bird monitoring scheme, using data through 2026.
+- **Norwegian**: Kode og dokumentasjon for klargjøring av analysedata og beregning av bestandsindekser og flerartsindekser i Norsk hekkefuglovervåking, med data til og med 2026.
 
 ## 1. Bidragsytere / Kontakt
 
-- **Navn**: [Navn på bidragsyter(e)]
-- **Organisasjon**: [Navn]
-- **Epost**: [e-post]
-- **Eventuelle eksterne samarbeidspartnere:**
+- **Navn**: Bård Stokke, Roald Vang, Diego Pavón-Jordán
+- **Organisasjon**: NINA
+- **Epost**: bard.stokke@nina.no, roald.vang@nina.no, diego.pavon-jordan@nina.no
+- **Eventuelle eksterne samarbeidspartnere:** BirdLife Norge samarbeider med NINA om gjennomføringen av overvåkingsprogrammet.
 
 ## 2. Formål / Bakgrunn
 
-- Kort om overvåkingsprogrammet
-- Hvilke metoder som brukes
-- Relevante referanser
+Norsk hekkefuglovervåking følger bestandsutviklingen hos terrestriske hekkefugler gjennom standardiserte, gjentatte tellinger i et landsdekkende nettverk av telleruter. Registreringene omfatter punkttellinger og linjetellinger for utvalgte arter mellom tellepunktene.
+
+Artsindekser og trendanalyser beregnes etter metodikk fra Pan-European Common Bird Monitoring Scheme (PECBMS), ved bruk av RTRIM/rtrim og rtrim-shell. Flerartsindekser beregnes ved bruk av MSI-tool. De konkrete programvareversjonene og innstillingene som brukes, dokumenteres for årsleveransen.
+
+SQL-skriptene klargjør analysegrunnlaget i prosjektets database. Eksporterte data formateres videre til analyseverktøyenes inputformat. For å kunne gjenskape indeksene uten tilgang til NINAs database skal årsleveransen omfatte det eksakte analysegrunnlaget, nødvendige skript og kjøreinstruksjoner.
+
+Relevante referanser og lenker:
+- Vang mfl. (2023): Norsk hekkefuglovervåking – systemdokumentasjon. NINA Rapport 2230. https://hdl.handle.net/11250/3047289
+- Prosjektets nettside: https://hekkefuglovervakingen.nina.no/
+- Feltmetode: https://hekkefuglovervakingen.nina.no/Fugl/public/papirskjema/MethodologyEng.pdf
+- PECBMS: https://pecbms.info/
+- Offentlig datasett på rutenivå (D2): https://doi.org/10.15468/6jmw2e
+- NINAs arbeidsrepo: https://github.com/NINAnor/norwegian-bird-monitoring
 
 ## 3. Forutsetninger / Dependencies
 
@@ -45,16 +53,13 @@ _Dokumenter alle forutsetninger som kreves for å kjøre analysen og gjenskape r
   - **Databricks:** _Databricks Runtime-versjon, eventuelle cluster init-scripts eller policykrav._
   - **Andre kjøringsmiljø:** _Beskriv relevante konfigurasjoner og systemkrav._
 - **Programvare:**
-  - [Programvare (versjon ≥ x.x)]
+  - Microsoft SQL Server 2022, versjon 16.0.4315.2, for klargjøring og eksport fra databasen TOVTaksering.
   - _Dokumenter alle nødvendige programvareavhengigheter og versjoner (QGIS, ArcGIS Pro, E-cognition, FME, osv.)_
 - **KI-verktøy:**
-  - [KI-verktøy (modell + versjon ≥ x.x)]
-  - _Dokumenter alle KI-verktøy og versjoner som brukes (ChatGPT, Claude, osv.)_
-  - _Alle relevante instruksjonsfiler (f.eks `AGENTS.md` eller `CLAUDE.md`) legges ved i repoet._
-  - _Beskriv kort hvordan KI-verktøyene er brukt (f.esk. dokumentasjon, analyse, generering av kode)._
+  - ChatGPT er brukt til støtte for dokumentasjon.Eksakt modell- og versjonsbetegnelse er ikke dokumentert her.
 - **Programmeringsspråk:**
-  - [Programmeringsspråk (versjon ≥ x.x)]
-  - _Dokumenter alle programmeringsspråk og versjoner som brukes (Python, R, SQL, osv.)_
+  - T-SQL for klargjøring og eksport. Versjon knyttes til brukt SQL Server-versjon.
+  - R for formatering og analyser. Eksakt versjon er ikke oppgitt.
 - **Definisjon av analysemiljø:**
   - Alle nødvendige pakker, avhengigheter og versjoner skal spesifiseres i en miljøfil som er lagret i repoet.
   - Miljøfilen skal være tilstrekkelig til at analysemiljøet kan gjenskapes uten manuell installasjon eller spesifikasjon av pakker og versjoner.
@@ -81,25 +86,40 @@ _Dokumenter alle forutsetninger som kreves for å kjøre analysen og gjenskape r
 
 Dette repoet følger en standard mappestruktur for å gjøre det enkelt å navigere
 
-- _/config_ - Konfigurasjonsfiler, parameterfiler.
-- _/notebooks_ - Python eller Rmd Notebooks
-- _/src_, _/R_, _/sql_ - Alle kodefiler
-- _/data_ - Eksempeldata eller små testfiler (Dersom hensiktsmessig), samt metadata
-- _/docs_ - Metodikk, rapporter, dokumentasjon
-- _/outputs_ - Resultater (figurer, tabeller, rapporter)
-
-Oppdragstaker kan opprette andre nødvendige filer (som feks. .gitignore etc.) selv.
+| Mappe eller fil | Innhold |
+| --- | --- |
+| `README.md` | Samlet beskrivelse av leveransen, input/output, avhengigheter og kjøring |
+| `LICENSE` | Lisensvilkår for repoet |
+| `sql/` | SQL for klargjøring og nødvendig eksport fra databasen |
+| `R/` | NINA-forvaltede skript som brukes til formatering og analyser |
+| Miljøfil og nødvendige oppsettfiler | Pakkemiljø for analyse, eksempelvis `renv.lock` med tilhørende prosjektfiler |
 
 ## 5. Input / Output
 
-- **Input**: Beskriv hvilke filer som trengs, filformat og eksempeldata. Dersom data hentes fra eksterne kilder, skal versjon, uttrekkstidspunkt og framgangsmåte for å hente ut de samme dataene dokumenteres.
-- **Output**: Beskriv hva skriptene genererer, f.eks. figurer, tabeller, filer eller rapporter
+- **Input**: Kvalitetssikrede registreringer i `TOVTaksering` brukes til å klargjøre analysegrunnlaget. `prepare-analysis-data.sql` inngår i denne prosessen. Nødvendige eksportfiler fra eksempelvis `TrimResults` og `TrimSites`, og eventuelle videre bearbeidede inputfiler, skal identifiseres mot det faktiske analyseoppsettet. Eksakte filnavn og formater er ikke oppgitt. Analysegrunnlaget leveres med uttrekksdato, dataversjon, tidsdekning, datakatalog og helst SHA-256-kontrollsummer. Lenke og leveranse-ID dokumenteres i `data/README.md`.
+- **Output**: Artsindekser, trendresultater, flerartsindekser og relevante usikkerhetsmål, tabeller og figurer. Endelige filnavn, formater, referanseår, artsgrupper og lagringssted er ikke oppgitt.
 
 ## 6. Installasjon / Kjøring
 
-- Kort forklaring på hvordan og i hvilke rekkefølge script(ene) kjøres og miljøet settes opp.
+- Klargjøring hos NINA:
+
+1. Identifiser kvalitetssikret kildegrunnlag, SQL-versjon og kodecommit.
+2. Kontroller parametere i `sql/prepare-analysis-data.sql`, inkludert siste dataår 2026.
+3. Kjør skriptet i riktig SQL Server-miljø. Skriptet endrer analysetabeller og krever nødvendige skrivetilganger.
+4. Kontroller resultatene, eksporter nødvendige tabeller og gjennomfør eventuell videre formatering til analyseverktøyenes inputformat.
+5. Bevar de eksakte inputfilene som brukes i den endelige analysen, og dokumenter uttrekk, kontroller og eventuelle omkjøringer.
+
+Gjenskaping fra leverte inputfiler:
+
+1. Last ned angitt dataversjon fra Dataleveranser, kontroller filene og plasser dem som beskrevet i `data/README.md`.
+2. Installer den dokumenterte R-versjonen, gjenopprett pakkemiljøet og installer dokumenterte versjoner av eksterne verktøy.
+3. Kjør formaterings- og analyseskriptene i dokumentert rekkefølge med årsleveransens innstillinger.
+4. Gjennomfør eventuelle manuelle trinn i rtrim-shell og MSI-tool med dokumenterte innstillinger.
+5. Sammenlign resultatene med den leverte resultatversjonen. Eventuelle numeriske toleranser dokumenteres.
 
 ## 7. Lisens / Rettigheter
 
 Se [**LICENSE**-filen](LICENSE) for mer informasjon.
+
+Ved gjenbruk av kode fra NINA-repoet beholdes relevante opphavsretts- og lisensmerknader. Eventuelle forskjeller mellom lisensene må avklares. Eksterne verktøy følger sine egne lisenser. Bruksvilkår og eventuelle tilgangsbegrensninger for data dokumenteres i dataleveransen; D2-lisensen gjelder ikke automatisk andre analysefiler eller presise lokalitetsdata.
 ​‌
