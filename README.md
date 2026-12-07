@@ -96,26 +96,44 @@ Dette repoet følger en standard mappestruktur for å gjøre det enkelt å navig
 
 ## 5. Input / Output
 
-- **Input**: Kvalitetssikrede registreringer i `TOVTaksering` brukes til å klargjøre analysegrunnlaget. `prepare-analysis-data.sql` inngår i denne prosessen. Nødvendige eksportfiler fra eksempelvis `TrimResults` og `TrimSites`, og eventuelle videre bearbeidede inputfiler, skal identifiseres mot det faktiske analyseoppsettet. Eksakte filnavn og formater er ikke oppgitt. Analysegrunnlaget leveres med uttrekksdato, dataversjon, tidsdekning, datakatalog og helst SHA-256-kontrollsummer. Lenke og leveranse-ID dokumenteres i `data/README.md`.
-- **Output**: Artsindekser, trendresultater, flerartsindekser og relevante usikkerhetsmål, tabeller og figurer. Endelige filnavn, formater, referanseår, artsgrupper og lagringssted er ikke oppgitt.
+- **Input**: De eksakte filene som brukes til årsanalysene, leveres gjennom Dataleveranser. Filene kan være eksport av klargjorte analysetabeller eller et videre bearbeidet format. D1 og D2 er egne dataprodukter og skal ikke uten videre brukes i stedet for analysegrunnlaget.
+
+| Fil | Innhold og format | Brukes av |
+| --- | --- | --- |
+| [Faktisk filnavn] | [Tellinger per rute, år og art; format, tegnsett og skilletegn] | [Skript/verktøy] |
+| [Øvrige nødvendige filer] | [Innhold og format] | [Skript/verktøy] |
+
+- **Dataversjon og uttrekksdato:** [Versjon, faktisk uttrekksdato og tidsdekning].
+- **Databeskrivelse:** [Navn på dokument i dataleveransen, eller beskrivelse her av kolonner, enheter, kodeverk, manglende verdier og koblinger].
+- **Inputversjon for analysen:** [Identifikator for den konkrete leveransen som ble brukt].
+
+Nulltellinger og manglende tellinger er forskjellige og skal håndteres som beskrevet i databeskrivelsen. Analysegrunnlaget skal ikke generelt filtreres til bare `Count > 0`. Eventuelle koder som `-1` forklares for det leverte formatet.
+
+- **Output**: Artsindekser, trendresultater og flerartsindekser med tilhørende usikkerhetsmål.
+- **Resultatfiler og tilgang:** [Filnavn, formater og leveranselenke eller annen tilgangsvei].
+- **Referanseår og artsgrupper:** [Verdier som brukes, eller henvisning til de aktuelle skriptene/filene].
 
 ## 6. Installasjon / Kjøring
 
-- Klargjøring hos NINA:
+### Klargjøring i NINAs database
 
-1. Identifiser kvalitetssikret kildegrunnlag, SQL-versjon og kodecommit.
-2. Kontroller parametere i `sql/prepare-analysis-data.sql`, inkludert siste dataår 2026.
-3. Kjør skriptet i riktig SQL Server-miljø. Skriptet endrer analysetabeller og krever nødvendige skrivetilganger.
-4. Kontroller resultatene, eksporter nødvendige tabeller og gjennomfør eventuell videre formatering til analyseverktøyenes inputformat.
-5. Bevar de eksakte inputfilene som brukes i den endelige analysen, og dokumenter uttrekk, kontroller og eventuelle omkjøringer.
+1. Kontroller at kvalitetssikringen er avsluttet og at SQL-skriptet kjøres mot riktig database.
+2. Sett siste dataår til 2026 i `sql/prepare-analysis-data.sql`, og kjør skriptet. Skriptet endrer analysetabeller og krever nødvendige skrivetilganger.
+3. Eksporter nødvendige data med [eksportskript og eventuelle formateringsskript]. Bevar filene som brukes til den endelige analysen, og lever disse gjennom Dataleveranser.
 
-Gjenskaping fra leverte inputfiler:
+Denne delen krever NINAs database. Analysene nedenfor skal kunne kjøres fra de leverte filene uten databasetilgang.
 
-1. Last ned angitt dataversjon fra Dataleveranser, kontroller filene og plasser dem som beskrevet i `data/README.md`.
-2. Installer den dokumenterte R-versjonen, gjenopprett pakkemiljøet og installer dokumenterte versjoner av eksterne verktøy.
-3. Kjør formaterings- og analyseskriptene i dokumentert rekkefølge med årsleveransens innstillinger.
-4. Gjennomfør eventuelle manuelle trinn i rtrim-shell og MSI-tool med dokumenterte innstillinger.
-5. Sammenlign resultatene med den leverte resultatversjonen. Eventuelle numeriske toleranser dokumenteres.
+### Analyse fra leverte filer
+
+1. Last ned analysegrunnlaget angitt i punkt 5, og plasser filene i [lokal mappe eller relativ filsti].
+2. Installer programvareversjonene angitt i punkt 3, og gjenopprett analysemiljøet med [kommando eller konkret instruksjon for miljøfilen].
+3. Kjør [formateringsskript, dersom nødvendig] med [parametere].
+4. Kjør [skript/kommando for artsindekser] med [modellinnstillinger og referanseår]. Eventuelle manuelle trinn i rtrim-shell beskrives her: [trinn og innstillinger].
+5. Beregn flerartsindekser med [skript eller konkrete trinn i MSI-tool], med [artsgrupper og innstillinger].
+6. Resultatene lagres i [plassering] og tilsvarer filene oppgitt under Output.
+
+- **Kodeversjon brukt:** [Commit-ID eller annen entydig kodeversjon].
+- **Kjøredato:** [Dato for den endelige kjøringen].
 
 ## 7. Lisens / Rettigheter
 
