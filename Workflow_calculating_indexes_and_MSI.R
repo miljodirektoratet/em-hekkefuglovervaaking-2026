@@ -1,6 +1,10 @@
 # Norwegian breeding bird monitoring: species indices and habitat indicators.
 # Extracted from bioindicators_masterscript.R and adapted for RTRIM-shell 2.3.
 # Run sections manually from the repository root; see README.md.
+# Workflow notes and software versions supplied by Diego Pavon-Jordan, 2026-12-22.
+# External analysis tools: RTRIM-shell 2.3 and Combine 2.0 (PECBMS).
+# R 4.4.3 (2025-02-28 ucrt); RStudio 2026.12.0.
+# Package versions below follow Diego's annotated script.
 
 # 0. Setup -------------------------------------------------------------------
 project_root <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
@@ -15,11 +19,11 @@ if (!IndexName %in% c('Forest', 'Farmland', 'Mountain')) {
   stop("IndexName must be Forest, Farmland or Mountain.")
 }
 
-library(tidyverse)
-library(rtrim)
-library(readxl)
-library(stringr)
-library(zip)
+library(tidyverse)  # 2.0.0
+library(rtrim)  # 2.3.1
+library(readxl)  # 1.6.0
+library(stringr)  # 1.5.1
+library(zip)  # 2.3.3
 
 for (d in c("TRIM_Files/00_Raw_data", "TRIM_Files/02_Inputs",
             "TRIM_Files/03_Outputs", "TRIM_Files/04_ONLT",
@@ -34,7 +38,10 @@ setwd(project_root)
 # Download Trim data, incl. EURING codes, from database
 if (download_from_database) {
 source(project_path("R", "downloadData_TRIM.R"))
-minYear <- 2007  # first year of data to be downloaded
+minYear <- 2007  # full species run: first year to download
+# For the separate short-series species run, use minYear <- 2011.
+# With download_from_database = FALSE, supply the corresponding input CSV
+# already restricted to 2011 onwards in a separate working copy.
 
 maxYear <- analysis_year # last year of data.
 
@@ -42,11 +49,12 @@ maxYear <- analysis_year # last year of data.
 spplist <- read_xlsx("All_Indices_All_Trends_171_species_with_names_Jan2025_CLEAN.xlsx") %>%
   select(Spp_name, Species_number) %>% distinct() %>% filter(!is.na(Spp_name))
 
-# load the list of species that need trunctation: all counts above 10 are truncated to 10.
+# Expert-selected species requiring count truncation are listed in Truncation.xlsx.
+# For those species only, counts above 10 are set to 10.
 trunc <- read_xlsx("Truncation.xlsx") %>%
   add_column( Truncate = 'Yes')
 
-# Fucntion to download the data from NINA's database (loded in Section 0.).
+# Download the data from NINA's database.
 Trim_data2 <- downloadData_TRIM(minYear = minYear, maxYear = maxYear,
                                 drop_negativeSpp = TRUE)
 
@@ -64,7 +72,7 @@ Trim_data <- Trim_data3 %>%
   filter(Species_nr %in% spplist$Species_number)
 
 
-# select the relevant columns, rename them AND select only strictly positive counts as requested by the new trim-shell package.
+# Select and rename columns, keeping positive counts for RTRIM-shell 2.3 (November 2026).
 Trim.data <- Trim_data %>%
   select(Spp_name, Species_nr, Site, Count, Year) %>%
   filter(Count > 0) %>%
@@ -74,19 +82,19 @@ Trim.data <- Trim_data %>%
          count = Count,
          year = Year)
 
-# write the dataset as checkpoint.
-
-
-# We need to remove year 2007 to avoid being included in those species that start in 2008 (expert judgement)
+# The following 14 species start in 2008 by expert judgement.
+# The other species use 2007 as the default first input year. If their first
+# positive record occurs later, the shell starts their series at that year
+# and leaves earlier index years as NA.
 species_08 <- c(1860,4330,4500,7950,8560,
                 8760,9760,9920,10010,
                 12590,12750,12760,14860,15390)
 
-# modify the dataset accordinly
+# Exclude 2007 for the 14 species listed above.
 dat_filtered <- Trim.data %>%
   dplyr::filter(!(euring %in% species_08 & year %in% 2007L))
 
-# save the new filteredd ataset to be used in section 2.
+# Save the filtered dataset for section 2.
 write.csv(dat_filtered, "TRIM_Files/00_Raw_data/Trim_data_2026_filtered.csv", row.names = F)
 
 
@@ -104,10 +112,14 @@ if (!file.exists(project_path("TRIM_Files/00_Raw_data/Trim_data_2026_filtered.cs
 
 
 #==============================================================================#
-# 2. Check the 3 files needed
+# 2. Read the input and configuration files
+# For the separate 2011 species run, this CSV must contain only years >= 2011.
+# Start year, index reference year and trend subperiod are distinct settings.
+# scheme.csv uses 2008 as its index reference and year_from = 2011 for the
+# trend subperiod; year_from does not remove earlier input observations.
 #   a- data (dat.filt). This was the data download and formatted and has to be put in the 00_Raw_data to be read by the function
-#   b- scheme.csv     --> file required by the trim-shell function to be able to estimate the indexes
-#   c- analyses.csv   --> file required by the trim-shell function to be able to estimate the indexes
+#   b- scheme.csv     --> shell analysis settings; retain supplied values
+#   c- analyses.csv   --> shell input-file and monitoring-scheme settings
 
 
 dat.filt <- read.csv('TRIM_Files/00_Raw_data/Trim_data_2026_filtered.csv') %>%
@@ -134,9 +146,9 @@ species_list <- read.csv2("TRIM_Files/01_Scripts/DO_NOT_MODIFY/species_list.csv"
 # This function is provided by the Pan-European Common Bird Monitoring Scheme (PECBMS)
 # Originally desing by Marnix de Zeeuw rtrim@cbs.nl Statistics Netherlands 2019.
 # Currently supported by PECBMS technical team (rivassalvador@birdlife.cz)
+# PECBMS provides tool updates; this delivery uses RTRIM-shell 2.3.
 #####################################################################################################################
 
-##Load this packages before run RTRIM
 
 
 ################################################################################
@@ -179,7 +191,7 @@ setwd(project_root)
 
 # Now, we use a subset of species to calculate the Multi-species Indicators (MSI).
 # we use the files generated above as input for:
-# 1) the 'combine' tool, which merges time series from the old scheme (1996-2008) and the new scheme (2008 - present)
+# 1) Combine merges the old scheme (1996-2008, code 62) and the new scheme (2007/2008-present, code 63).
 # This is needed for farmland and forest birds.
 # 2) Used directly in the MSI tool for mountain habitats (there is no merging of datasets here).
 
@@ -189,6 +201,9 @@ setwd(project_root)
 
 #==============================================================================#
 # 4. Prepare habitat input folders -------------------------------------------
+# Prepare seven current-scheme files per species (code 63). For forest and
+# farmland, place these alongside the three legacy files per species (code 62)
+# in Combine_2.0/data for the habitat being processed. See INPUT_FILES.md.
 # Species included in each habitat indicator
 # modified from masterscript
 
@@ -261,7 +276,7 @@ copy_pecbms_habitat_outputs <- function(Index_sppLists, overwrite = FALSE) {
     stop("Index_sppLists must contain valid species codes.", call. = FALSE)
   }
 
-  # Build the five exact filenames for each species in each habitat.
+  # Copy five ONLT files plus fitted values for each species and habitat.
   plan <- do.call(rbind, lapply(names(folders), function(habitat) {
     codes <- habitat_codes[[habitat]]
     if (!length(codes)) return(NULL)
@@ -273,18 +288,26 @@ copy_pecbms_habitat_outputs <- function(Index_sppLists, overwrite = FALSE) {
     )
     folder <- folders[[habitat]]
 
-    data.frame(
+    onlt_files <- data.frame(
       folder = folder,
       source = file.path(source_dir, filenames),
       target = file.path(publish_dir, folder, filenames)
     )
+    fitted_names <- paste0(codes, "_1_63_fitted_values.csv")
+    fitted_files <- data.frame(
+      folder = folder,
+      source = file.path(root, "TRIM_Files", "03_Outputs",
+                         paste0("BMP_", fitted_names)),
+      target = file.path(publish_dir, folder, fitted_names)
+    )
+    rbind(onlt_files, fitted_files)
   }))
 
   # Verify that all required files exist before copying.
   missing <- !file.exists(plan$source) | dir.exists(plan$source)
   if (any(missing)) {
     stop(
-      "Missing files in Norway_63:\n",
+      "Missing current-scheme habitat output files:\n",
       paste(unique(basename(plan$source[missing])), collapse = "\n"),
       call. = FALSE
     )
@@ -345,7 +368,7 @@ copy_pecbms_habitat_outputs <- function(Index_sppLists, overwrite = FALSE) {
 copy_pecbms_habitat_outputs(Index_sppLists, overwrite = TRUE)
 
 
-# Move the data to the proper folder for analysis
+# Add the seventh current-scheme file: counts from TRIM_Files/02_Inputs.
 
 copy_pecbms_count_files <- function(Index_sppLists, overwrite = FALSE) {
   root <- project_root
@@ -435,6 +458,9 @@ copy_pecbms_count_files(Index_sppLists, overwrite = TRUE)
 
 # 5. Combine forest or farmland time series ----------------------------------
 # Populate Combine_2.0/data for the selected habitat before running this section.
+# Run this section again whenever the habitat input files are changed, then
+# run section 7 for that habitat. Forest and farmland use the 1996 reference.
+# The four Combine lookup/configuration files retain their supplied contents.
 if (IndexName != 'Mountain') {
 # code modified from OECD_MSI_2026_GOOD.R
 # Combine datasets and run MSI
@@ -592,6 +618,8 @@ setwd(project_root)
 
 
 # 6. Generate mountain input (Mountain only) ---------------------------------
+# Mountain birds have no legacy time series. Build Trimind_mountain.csv from
+# the current scheme and use 2008 as the reference before running section 7.
 if (IndexName == 'Mountain') {
 publish_dir <- project_path("Combine_2.0")
 source_dir <- file.path(publish_dir, "data_mountain")
@@ -696,6 +724,9 @@ cat("Wrote", nrow(IndSpecies.dat_mountain), "rows to", output_file, "\n")
 #------------------------------------------------------------------------------#
 #------------------------------------------------------------------------------#
 # 7. Calculate the selected habitat MSI
+# Forest / Farmland: read the freshly combined Trimind.csv, reference 1996.
+# Mountain: read Trimind_mountain.csv from section 6, reference 2008.
+# Select one IndexName at a time; each habitat writes its own result files.
 # new function for RSWAN from PECBMS
 #------------------------------------------------------------------------------#
 #------------------------------------------------------------------------------#

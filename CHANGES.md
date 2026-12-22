@@ -1,7 +1,8 @@
 # Tilpasninger av kodepakken
 
 Utgangspunkt: mottatt R-kode i `FOR_ROALD_DEC2026_v2.zip` og repoets SQL-filer.
-Siste opprydding: 22.12.2026.
+Sist oppdatert: 22.12.2026, med forklaringer og versjonsopplysninger fra
+`Workflow_calculating_indexes_and_MSI_DPJedits.R` og Diegos kjørebeskrivelse.
 
 - Filstier bruker prosjektroten. Databaseuttrekk er valgfritt, avslått som standard
   og bruker miljøvariabelen `TOV_SQL_SERVER`. Analyseåret er fastsatt til 2026.
@@ -31,5 +32,19 @@ Ved oppdatering av en eksisterende arbeidskopi må de utelatte R-filene og
 `TRIM_Files/01_Scripts/RTRIM-shell_2.3.R` også fjernes der; utpakking av ZIP-en
 sletter ikke gamle filer.
 
-Kontroll: statisk gjennomgang av avhengigheter, filstier og endringer mot mottatt
-kode. Ingen full analyse- eller databasekjøring er utført her; ingen låst R-miljøfil følger pakken.
+## Innarbeidede opplysninger fra Diego
+
+- Dokumentert R, RStudio og relevante pakkeversjoner fra det kommenterte skriptet.
+  RTRIM-shell er versjon 2.3, og Combine er versjon 2.0.
+- Forklart start i 2007, unntaket for de 14 artene fra 2008 og senere start ved
+  første positive observasjon. Beskrevet separat kjøring med input fra 2011,
+  både ved databaseuttrekk og filbasert oppstart.
+- Forklart avkorting til 10 basert på det faglige artsutvalget i `Truncation.xlsx`,
+  samt forskjellen mellom startår, indeksreferanse og trendens delperiode.
+- Dokumentert tre historiske filer per art med kode 62 og sju nye med kode 63.
+  Habitatkopieringen inkluderer nå også `fitted_values.csv` fra `03_Outputs/`.
+- Presisert at skog og jordbrukslandskap krever ny Combine- og MSI-kjøring for
+  hvert habitat, mens fjell bruker egen Trimind-fil og referanseår 2008.
+- Beholdt oppryddingen, prosjektstiene, den valgfrie databaseblokken, habitatvalget
+  og den betingede omkjøringen. Ingen endringer i de eksterne analysefunksjonene,
+  analysekonfigurasjonen, de tre habitaters artsutvalg eller MSI-formlene.

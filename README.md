@@ -28,9 +28,27 @@ Artsresultatene er levert i `All_Indices_All_Trends_2026_MDir.xlsx`:
 | Standardarter | 75 | 2008 |
 | Nye arter | 26 | 2011 |
 
-Tabellen beskriver resultatleveransen. Artsberegningen bruker et bredere utvalg
-fra inputfilen; skriptet har ikke et eget sluttuttak av de 101 leverte artene.
-Analyseinnstillingene i `TRIM_Files/scheme.csv` er bevart.
+Tabellen beskriver det leverte artsutvalget. Artsberegningen bruker den separat
+leverte artslisten og analyseinnstillingene i `TRIM_Files/scheme.csv`.
+
+### Startår, referanseår og avkorting
+
+Standarduttrekket starter i 2007. For 14 arter valgt etter faglig vurdering fjernes
+2007, slik at tidsserien starter i 2008. Disse artene står i `species_08` i hovedskriptet.
+Når første positive telling for en art kommer senere, starter shell-koden serien
+det året og lar tidligere indeksår stå som manglende verdier.
+
+De korte artsseriene fra 2011 beregnes i en separat kjøring med alle tidligere år
+utelatt fra input. Ved nytt databaseuttrekk velges `minYear <- 2011`; ved filbasert
+kjøring brukes en tilsvarende inputfil med bare år fra og med 2011.
+
+Startår, indeksens referanseår og trendperiode er ulike innstillinger.
+`scheme.csv` angir 2008 som indeksreferanse og `year_from = 2011` for trendens
+delperiode. `year_from` filtrerer ikke bort tidligere observasjoner.
+
+`Truncation.xlsx` inneholder artene som etter faglig vurdering skal ha tellinger
+over 10 avkortet til 10. Avkortingen gjennomføres i databaseuttrekksblokken før
+den filtrerte inputfilen skrives. Ved filbasert start brukes den ferdig klargjorte filen.
 For de nye artene er indeksene best egnet til å vise endringer over lengre tidsrom.
 Utvalget er beskrevet i den separat leverte `Hekkefugl_supplering_nye_arter_2026.pdf`.
 
@@ -40,16 +58,28 @@ Utvalget er beskrevet i den separat leverte `Hekkefugl_supplering_nye_arter_2026
 
 ## 3. Forutsetninger / Dependencies
 
-- Windows og R. Combine bruker PowerShell til ZIP-eksport.
-- R-pakkene `tidyverse`, `rtrim`, `readxl`, `stringr` og `zip`.
-- Ved databaseuttrekk: `DBI`, `odbc`, `dbplyr`, en SQL Server ODBC-driver og tilgang
-  til NINAs `TOVTaksering`. Dette trengs ikke ved kjøring fra inputfilene.
-- Separat leverte filer som beskrevet i [INPUT_FILES.md](INPUT_FILES.md).
+Windows med **R 4.4.3 (2025-02-28 ucrt)**. Diego oppgir **RStudio 2026.12.0**.
+Combine bruker PowerShell til ZIP-eksport.
 
-Ekstern kode omfatter RTRIM-shell, Combine 2.0 og MSI-kode fra PECBMS/CBS.
-Shell-koden ble mottatt som versjon 2.3; støttefilens header angir 2.0 og er bevart.
-Ingen låst miljøfil er inkludert. ChatGPT er brukt til dokumentasjon og teknisk
-klargjøring av filstier og kjøreoppsett.
+Følgende pakkeversjoner er oppgitt i Diegos kommenterte R-skript:
+
+| Pakke | Versjon | Bruk i den ryddede arbeidsflyten |
+|---|---|---|
+| tidyverse | 2.0.0 | Databehandling og figurer |
+| rtrim | 2.3.1 | Artsindekser og Combine |
+| readxl | 1.6.0 | Artsliste og avkortingsliste |
+| stringr | 1.5.1 | Tekst og filnavn i shell-koden |
+| zip | 2.3.3 | ZIP-eksport i shell-koden |
+| DBI | 1.2.3 | Valgfritt databaseuttrekk |
+| odbc | 1.6.1 | Valgfritt databaseuttrekk |
+
+Databaseuttrekk bruker også `dbplyr`, en SQL Server ODBC-driver og tilgang til
+NINAs `TOVTaksering`. Analyse fra de leverte filene krever ikke databasetilgang.
+Inputfiler og plasseringer er beskrevet i [INPUT_FILES.md](INPUT_FILES.md).
+
+Ekstern kode omfatter **RTRIM-shell 2.3**, **Combine 2.0** og MSI-kode fra PECBMS/CBS.
+De medfølgende støttefunksjonene og analyseinnstillingene beholdes som levert.
+ChatGPT er brukt til dokumentasjon og teknisk klargjøring av filstier og kjøreoppsett.
 
 ## 4. Struktur
 
@@ -95,31 +125,50 @@ Kjør hovedskriptet **seksjonsvis**, fra en arbeidskopi med prosjektroten som ar
 
 1. Legg inputfilene på plass og installer R-pakkene. Kjør seksjon 0.
    Standard er `download_from_database <- FALSE` og `analysis_year <- 2026L`.
+   Oppsettet oppretter arbeidsmappene, inkludert `Combine_2.0/data/`.
 2. Kjør seksjon 2 og 3 for artsindeksene. `createandclean()` sletter og oppretter
    `TRIM_Files/02_Inputs/`, `03_Outputs/` og `04_ONLT/` på nytt.
-3. Kjør seksjon 4. Den kopierer artsfiler til `data_forest/`, `data_farmland/` og
-   `data_mountain/` under `Combine_2.0/`.
-4. Sett `IndexName` til `Forest`, `Farmland` eller `Mountain`. Følg tabellen nedenfor.
-   Ved bytte av habitat: endre verdien uten å kjøre hele oppsettet eller artsanalysen på nytt.
+3. Kjør seksjon 4. Den kopierer sju nye artsfiler per art (kode 63) til
+   `data_farmland/`, `data_forest/` og `data_mountain/` under `Combine_2.0/`.
+4. Beregn ett habitat om gangen med `IndexName` satt til `Farmland`, `Forest`
+   eller `Mountain`, som beskrevet i tabellen nedenfor. Ved habitatbytte endres
+   denne verdien uten å kjøre oppsettet eller artsberegningen på nytt.
 
-| Habitat | Input og seksjoner etter artsberegningen | MSI-referanseår i koden |
+| Habitat | Input og seksjoner etter artsberegningen | MSI-referanseår |
 |---|---|---:|
-| Skog | Klargjør `Combine_2.0/data/` med skogartenes historiske filer (kode 62) og filer fra `data_forest/` (kode 63). Kjør 5 og 7. | 1996 |
-| Jordbrukslandskap | Klargjør samme arbeidsmappe med jordbruksartenes historiske filer og filer fra `data_farmland/`. Kjør 5 og 7. | 1996 |
-| Fjell | Kjør 6 og 7, deretter eventuelt 8 for fjellfiguren. Bruker `Trimind_mountain.csv`; Combine hoppes over. | 2008 |
+| Jordbrukslandskap | Legg tre historiske filer per art (kode 62) og sju nye filer per art fra `data_farmland/` (kode 63) i `Combine_2.0/data/`. Kjør 5 og 7. | 1996 |
+| Skog | Bytt til skogartenes historiske filer og filer fra `data_forest/`. Kjør 5 og 7 på nytt. | 1996 |
+| Fjell | Kjør 6 for å lage `Trimind_mountain.csv`, deretter 7 for MSI og 8 for fjellfiguren. Combine brukes ikke. | 2008 |
 
-`Combine_2.0/data/` skal bare inneholde filer for habitatet som kjøres. Ta vare på
-resultatene fra hver kjøring og fjern tidligere genererte Combine-filer fra
-arbeidsmappene før neste habitat. Behold inputarkivet og allerede lagrede
-habitatresultater; ikke slett hele `output/` med resultatmappen i.
+For skog og jordbrukslandskap må **både Combine og MSI kjøres for hvert habitat**.
+Combine lager de lange seriene fra 1996 ved å kombinere gammel ordning
+(1996–2008, kode 62) og ny ordning (2007/2008–2026, kode 63).
+MSI leser deretter den genererte `Combine_2.0/output/Trimind.csv`.
 
-Ved nytt databaseuttrekk kjøres SQL-klargjøringen separat først. Sett deretter
-miljøvariabelen `TOV_SQL_SERVER`, aktiver `download_from_database` og kjør seksjon 1.
-Bruk nødvendig database-/ODBC-tilgang; passord skal ikke lagres i kode.
+`Combine_2.0/data/` skal bare inneholde input for habitatet som kjøres. Fjern
+arbeidskopiene der før neste habitat, og legg inn neste habitats filer.
+Fjern også tidligere genererte Combine-filer direkte under `output/`, slik at
+neste kjøring bygger nye samlefiler. Behold originalarkivet og `output/results_folder/`,
+der de habitatvise MSI-resultatene lagres under ulike filnavn.
 
-Pakken er gjennomgått statisk, men ikke kontrollkjørt mot resultatleveransen.
-MSI bruker 10 000 simuleringer uten fast seed i hovedskriptet, slik at nye kjøringer
-kan gi noe forskjellige tall. Beregningsformlene og simuleringsinnstillingene er bevart.
+Fjell har ingen historiske serier. Seksjon 6 lager input fra de åtte fjellartenes
+nye artsfiler, og seksjon 7 leser denne filen med 2008 som referanseår.
+Seksjon 8 lager den tilhørende fjellfiguren.
+
+### Separat artskjøring fra 2011
+
+Bruk en egen arbeidskopi for de korte artsseriene. Ved databaseuttrekk settes
+`minYear <- 2011` i seksjon 1. Ved filbasert start legges en klargjort CSV med
+bare år fra og med 2011 som `TRIM_Files/00_Raw_data/Trim_data_2026_filtered.csv`.
+Kjør seksjon 0, eventuelt 1, og deretter 2–3. Ta vare på disse artsresultatene
+separat fra den ordinære kjøringen. Habitatindikatorene beregnes fra den ordinære
+kjøringen med de lengre tidsseriene.
+
+### Valgfritt databaseuttrekk hos NINA
+
+Kjør SQL-klargjøringen separat først. Sett deretter miljøvariabelen
+`TOV_SQL_SERVER`, aktiver `download_from_database` og kjør seksjon 1 med ønsket
+`minYear`. Bruk nødvendig database-/ODBC-tilgang; passord skal ikke lagres i kode.
 
 ## 7. Lisens / Rettigheter
 

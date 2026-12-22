@@ -11,6 +11,7 @@ i databasen `TOVTaksering`, med `@CurrentYear = 2026`. Utført av Roald Vang.
 | Arter | 229 |
 | Dataår | 2006–2026 |
 
-Kjøredato: 16.11.2026.
+Loggen oppgir at en treg cursor-løkke ble skrevet om, og at det ikke ble
+rapportert SQL-feil. Snapshot-tabellene er `dbo.TrimResults_2025` og
+`dbo.TrimSites_2025`. Kjøredato er ikke registrert i loggen.
 
-Dette dokumenterer SQL-grunnlaget, ikke en kontrollkjøring av R-arbeidsflyten.
