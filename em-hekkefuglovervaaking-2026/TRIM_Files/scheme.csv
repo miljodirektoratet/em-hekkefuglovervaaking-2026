@@ -1,0 +1,3 @@
+Species_nr,Monitoring_scheme,Start_year,Number_visits_spring,Census_method,Number_of_points_per_square_or_transect,Transect_length,Mapping_area,Count_unit,Exclude_changepoints,Base_year_first_year,Base_year_last_year,year_from,Count_aggregation,Recorded_species,All_localities_used_every_year,Serial_correlation,Overdispersion
+all,NO,2007,1,1,NA,1,NA,1,NA,2008,2008,2011,MAX,1,0,TRUE,TRUE
+1860-4330-4500-7950-8560-8760-9760-9920-10010-12590-12750-12760-14860-15390,NO,2008,1,1,NA,1,NA,1,NA,2008,2008,2011,MAX,1,0,TRUE,TRUE
