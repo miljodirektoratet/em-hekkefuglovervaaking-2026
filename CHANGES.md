@@ -1,0 +1,35 @@
+# Tilpasninger av kodepakken
+
+Utgangspunkt: mottatt R-kode i `FOR_ROALD_DEC2026_v2.zip` og repoets SQL-filer.
+Siste opprydding: 22.12.2026.
+
+- Filstier bruker prosjektroten. Databaseuttrekk er valgfritt, avslått som standard
+  og bruker miljøvariabelen `TOV_SQL_SERVER`. Analyseåret er fastsatt til 2026.
+- Rettet dupliserte mappeprefikser, SMI/MSI-stavefeil og peker fra en manglende
+  PECBMS-mappe til `TRIM_Files/02_Inputs/`. Arbeidsmappen gjenopprettes etter verktøykjøring.
+- Fjernet 20 ubrukte filer fra `R/`; bare `downloadData_TRIM.R` beholdes der.
+  Den aktive shell-støttefilen beholdes under `TRIM_Files/01_Scripts/DO_NOT_MODIFY/`.
+  Den separate shell-starteren er fjernet fordi hovedskriptet inneholder oppstarten.
+- Fjernet våtmark fra artslister, kopiering og mappeoppretting.
+- Fjernet ubrukt og duplisert pakkeinnlasting. Databasefunksjonen lastes bare ved
+  databaseuttrekk, bruker eksplisitte ODBC-kall og lukker forbindelsen etter bruk.
+- Habitatklargjøring kommer før Combine. `IndexName` velger habitat; fjell hopper
+  over Combine, genererer og leser sin egen CSV med riktig skilletegn og bruker
+  2008 som referanseår, i tråd med eksisterende fjell- og figurberegning.
+  Fjellfiguren kjøres bare for fjell. Skog og jordbrukslandskap bruker fortsatt 1996.
+- `recalculate()` kjøres bare dersom `scheme.csv` inneholder slike kjøringer.
+  Den medfølgende konfigurasjonen har ingen, og funksjonen håndterer ikke tomt utvalg.
+- MSI-arbeidsfiler og resultater skrives under `Combine_2.0/output/`, med habitat i filnavnet.
+- Bevarer beregningsformlene, de tre habitaters artsutvalg, avkorting av tellinger,
+  artskonfigurasjonen og simuleringsinnstillingene. Ingen seed er lagt til.
+- SQL-setningene og de tre konfigurasjonsfilene er uendret. Bare utdaterte
+  SQL-kommentarer er rettet; kjøreloggen er kortet ned til oppgitte fakta.
+- README og inputoversikt er oppdatert. Git-metadata, data og genererte resultater
+  følger ikke ZIP-pakken. Den eksisterende `.git`-mappen i arbeidsrepoet skal beholdes.
+
+Ved oppdatering av en eksisterende arbeidskopi må de utelatte R-filene og
+`TRIM_Files/01_Scripts/RTRIM-shell_2.3.R` også fjernes der; utpakking av ZIP-en
+sletter ikke gamle filer.
+
+Kontroll: statisk gjennomgang av avhengigheter, filstier og endringer mot mottatt
+kode. Ingen full analyse- eller databasekjøring er utført her; ingen låst R-miljøfil følger pakken.

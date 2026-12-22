@@ -1,143 +1,131 @@
-# Norsk hekkefuglovervåking - 2026
+# Norsk hekkefuglovervåking – 2026
 
-Kode og dokumentasjon for klargjøring av analysegrunnlag og beregning av artsindekser og flerartsindekser.
+Kode for klargjøring av analysegrunnlag, artsindekser og flerartsindekser med data
+til og med 2026. Data og resultater leveres separat. Oppdatert 22.12.2026.
 
-- **Norsk tittel**: Norsk hekkefuglovervåking - 2026
-- **Prosjekteier**: Miljødirektoratet
-- **Oppdragstaker**: Norsk institutt for naturforskning (NINA), i samarbeid med BirdLife Norge
-- **Leveringsdato**: 31.12.2026
-- **Nedlastingslenke:** [dataleveranser.miljodirektoratet.no/nedlasting/leveranse-id](https://dataleveranser.miljodirektoratet.no/nedlasting/<leveranse-id>) _Fyll inn URL til nedlastingssiden for leveransen i Dataleveranse-applikasjonen (kun for offentlige leveranser)._
-
-Kort beskrivelse av formål og innhold i repoet.
-
-- **English**: Code and documentation for preparing analysis data and calculating species-specific population indices and multi-species indicators for the Norwegian breeding bird monitoring scheme, using data through 2026.
-- **Norwegian**: Kode og dokumentasjon for klargjøring av analysedata og beregning av bestandsindekser og flerartsindekser i Norsk hekkefuglovervåking, med data til og med 2026.
+- **Prosjekteier:** Miljødirektoratet
+- **Oppdragstaker:** NINA, i samarbeid med BirdLife Norge
+- **Kodeleveranse:** Frist 31.12.2026.
+- **Resultatleveranse:** Oversendt Miljødirektoratet av Bård Stokke 18.12.2026.
+- **English:** Analysis code for Norwegian breeding bird monitoring through 2026.
 
 ## 1. Bidragsytere / Kontakt
 
-- **Navn**: Bård Stokke, Roald Vang, Diego Pavón-Jordán
-- **Organisasjon**: NINA
-- **Epost**: bard.stokke@nina.no, roald.vang@nina.no, diego.pavon-jordan@nina.no
-- **Eventuelle eksterne samarbeidspartnere:** BirdLife Norge samarbeider med NINA om gjennomføringen av overvåkingsprogrammet.
+Bård Stokke (bard.stokke@nina.no), Roald Vang (roald.vang@nina.no) og
+Diego Pavón-Jordán (diego.pavon-jordan@nina.no), NINA.
+BirdLife Norge samarbeider om overvåkingsprogrammet.
 
 ## 2. Formål / Bakgrunn
 
-Norsk hekkefuglovervåking følger bestandsutviklingen hos terrestriske hekkefugler gjennom standardiserte, gjentatte tellinger i et landsdekkende nettverk av telleruter. Registreringene omfatter punkttellinger og linjetellinger for utvalgte arter mellom tellepunktene.
+Arbeidsflyten beregner artsindekser med rtrim/RTRIM-shell, kombinerer eldre og
+nyere tidsserier med Combine og beregner flerartsindekser for skog, fjell og
+jordbrukslandskap.
 
-Artsindekser og trendanalyser beregnes etter metodikk fra Pan-European Common Bird Monitoring Scheme (PECBMS), ved bruk av RTRIM/rtrim og rtrim-shell. Flerartsindekser beregnes ved bruk av MSI-tool. De konkrete programvareversjonene og innstillingene som brukes, dokumenteres for årsleveransen.
+Artsresultatene er levert i `All_Indices_All_Trends_2026_MDir.xlsx`:
 
-SQL-skriptene klargjør analysegrunnlaget i prosjektets database. Eksporterte data formateres videre til analyseverktøyenes inputformat. For å kunne gjenskape indeksene uten tilgang til NINAs database skal årsleveransen omfatte det eksakte analysegrunnlaget, nødvendige skript og kjøreinstruksjoner.
+| Artsgruppe | Antall arter | Første dataår og referanseår (indeks 100) |
+|---|---:|---:|
+| Standardarter | 75 | 2008 |
+| Nye arter | 26 | 2011 |
 
-Relevante referanser og lenker:
-- Vang mfl. (2023): Norsk hekkefuglovervåking – systemdokumentasjon. NINA Rapport 2230. https://hdl.handle.net/11250/3047289
-- Prosjektets nettside: https://hekkefuglovervakingen.nina.no/
-- Feltmetode: https://hekkefuglovervakingen.nina.no/Fugl/public/papirskjema/MethodologyEng.pdf
-- PECBMS: https://pecbms.info/
-- Offentlig datasett på rutenivå (D2): https://doi.org/10.15468/6jmw2e
-- NINAs arbeidsrepo: https://github.com/NINAnor/norwegian-bird-monitoring
+Tabellen beskriver resultatleveransen. Artsberegningen bruker et bredere utvalg
+fra inputfilen; skriptet har ikke et eget sluttuttak av de 101 leverte artene.
+Analyseinnstillingene i `TRIM_Files/scheme.csv` er bevart.
+For de nye artene er indeksene best egnet til å vise endringer over lengre tidsrom.
+Utvalget er beskrevet i den separat leverte `Hekkefugl_supplering_nye_arter_2026.pdf`.
+
+- [Systemdokumentasjon, NINA Rapport 2230](https://hdl.handle.net/11250/3047289)
+- [PECBMS](https://pecbms.info/)
+- [D2 på GBIF](https://doi.org/10.15468/6jmw2e)
 
 ## 3. Forutsetninger / Dependencies
 
-_Dokumenter alle forutsetninger som kreves for å kjøre analysen og gjenskape resultatene._
+- Windows og R. Combine bruker PowerShell til ZIP-eksport.
+- R-pakkene `tidyverse`, `rtrim`, `readxl`, `stringr` og `zip`.
+- Ved databaseuttrekk: `DBI`, `odbc`, `dbplyr`, en SQL Server ODBC-driver og tilgang
+  til NINAs `TOVTaksering`. Dette trengs ikke ved kjøring fra inputfilene.
+- Separat leverte filer som beskrevet i [INPUT_FILES.md](INPUT_FILES.md).
 
-- **Hardware**:
-  - **OS:** [name, version/build]
-  - **Memory (RAM):** [total GB, speed]
-  - **CPU:** [model, total cores/threads]
-  - **GPU:** [model, VRAM, driver/CUDA]
-  - **Storage:** [type, size]
-  - **Ytelse:** _Gjerne spesifiser forventet kjøretid eller benchmarktester for analysene._
-- **Kjøringsmiljø:**
-  - **Container:** _Dockerfile, docker compose, andre relevante konfigfiler._
-  - **Lokal PC:** _OS og version/build, viktige systemavhengigheter (f.eks. GDAL) og eventuelle andre avhengigheter som kreves av Python-/R-pakker._
-  - **Databricks:** _Databricks Runtime-versjon, eventuelle cluster init-scripts eller policykrav._
-  - **Andre kjøringsmiljø:** _Beskriv relevante konfigurasjoner og systemkrav._
-- **Programvare:**
-  - Microsoft SQL Server 2022, versjon 16.0.4315.2, for klargjøring og eksport fra databasen TOVTaksering.
-  - _Dokumenter alle nødvendige programvareavhengigheter og versjoner (QGIS, ArcGIS Pro, E-cognition, FME, osv.)_
-- **KI-verktøy:**
-  - ChatGPT er brukt til støtte for dokumentasjon.Eksakt modell- og versjonsbetegnelse er ikke dokumentert her.
-- **Programmeringsspråk:**
-  - T-SQL for klargjøring og eksport. Versjon knyttes til brukt SQL Server-versjon.
-  - R for formatering og analyser. Eksakt versjon er ikke oppgitt.
-- **Definisjon av analysemiljø:**
-  - Alle nødvendige pakker, avhengigheter og versjoner skal spesifiseres i en miljøfil som er lagret i repoet.
-  - Miljøfilen skal være tilstrekkelig til at analysemiljøet kan gjenskapes uten manuell installasjon eller spesifikasjon av pakker og versjoner.
-  - `renv.lock` (_anbefalt for R_), `pyproject.toml` (_anbefalt for Python_), `environment.yml`, `pixi.toml` eller `requirements.txt`.
-
-  **R-miljø:**
-  - Vi anbefaler å bruke `renv` for å håndtere pakker og avhengigheter.
-  - Eventuelle systemavhengigheter som kreves for å bygge eller kjøre pakker (f.eks. GDAL, PROJ og GEOS for geospatiale pakker), skal dokumenteres.
-  - Dersom installasjon av systemavhengigheter krever egne kommandoer, anbefaler vi å legge ved et skript (f.eks. `.sh`) som dokumenterer installasjonstrinnene.
-  - R versjon skal være >4.4
-
-  **Python-miljø:**
-  - Vi anbefaler å bruke `uv` som pakkebehandler og definere miljøet i `pyproject.toml`.
-  - Dersom conda-støtte er nødvendig, anbefaler vi å bruke `pixi`.
-  - Se [uv-demo](https://github.com/miljodirektoratet/uv-demo)-repoet for anbefalt praksis for Python-utvikling og reproducerbare miljøer.
-  - Python versjon skal være >3.11
-
-  **ArcPy-miljø:**
-  - For analyser som bruker ArcPy, anbefales ArcGIS Pro sitt conda-miljø.
-  - Miljøet bør eksporteres til en `environment.yml`-fil som lagres i repoet.
-  - Se [gis-utils-public](https://github.com/miljodirektoratet/gis-utils-public) for anbefalt praksis for ArcPy-utvikling og reproducerbare miljøer.
+Ekstern kode omfatter RTRIM-shell, Combine 2.0 og MSI-kode fra PECBMS/CBS.
+Shell-koden ble mottatt som versjon 2.3; støttefilens header angir 2.0 og er bevart.
+Ingen låst miljøfil er inkludert. ChatGPT er brukt til dokumentasjon og teknisk
+klargjøring av filstier og kjøreoppsett.
 
 ## 4. Struktur
 
-Dette repoet følger en standard mappestruktur for å gjøre det enkelt å navigere
+| Mappe/fil | Innhold |
+|---|---|
+| `Workflow_calculating_indexes_and_MSI.R` | Arbeidsflyt som kjøres seksjonsvis |
+| `R/downloadData_TRIM.R` | Valgfritt databaseuttrekk |
+| `TRIM_Files/01_Scripts/DO_NOT_MODIFY/` | Aktiv RTRIM-shell-støttefil |
+| `TRIM_Files/analyses.csv`, `TRIM_Files/scheme.csv` | Analyseinnstillinger |
+| `Combine_2.0/` | Combine-funksjoner og dictionary |
+| `sql/prepare-analysis-data.sql` | Klargjøring av analysegrunnlaget i SQL Server |
+| `sql/ipt/` | Visningsdefinisjoner for D2-publisering via IPT/GBIF |
+| `sql/delivery-2026-v1.md` | Opplysninger fra den mottatte SQL-kjøreloggen |
+| `INPUT_FILES.md` | Inputfiler og plasseringer |
+| `CHANGES.md` | Tilpasninger av kodepakken |
 
-| Mappe eller fil | Innhold |
-| --- | --- |
-| `README.md` | Samlet beskrivelse av leveransen, input/output, avhengigheter og kjøring |
-| `LICENSE` | Lisensvilkår for repoet |
-| `sql/` | SQL for klargjøring og nødvendig eksport fra databasen |
-| `R/` | NINA-forvaltede skript som brukes til formatering og analyser |
-| Miljøfil og nødvendige oppsettfiler | Pakkemiljø for analyse, eksempelvis `renv.lock` med tilhørende prosjektfiler |
+SQL-klargjøringen bygger opp `TrimSites` og `TrimResults` og oppdaterer også
+hjelpetabeller for år, HFT og TOV-I. Den avhenger av eksisterende databaseskjema,
+kildetabeller og visninger. Den tømmer og endrer tabeller og kjøres separat hos
+NINA etter databasebackup. Den skal hoppes over ved analyse fra inputfilene.
+
+Filene i `sql/ipt/` dokumenterer eksisterende produksjonsvisninger og bruker
+`ALTER VIEW`. De er ikke installasjonsskript for en tom database eller kjøretrinn
+i indeksanalysen. Ved oppdatering av begge visningene kommer Occurrence før Events.
 
 ## 5. Input / Output
 
-- **Input**: De eksakte filene som brukes til årsanalysene, leveres gjennom Dataleveranser. Filene kan være eksport av klargjorte analysetabeller eller et videre bearbeidet format. D1 og D2 er egne dataprodukter og skal ikke uten videre brukes i stedet for analysegrunnlaget.
+Standard input er `TRIM_Files/00_Raw_data/Trim_data_2026_filtered.csv`, med kolonnene
+`species`, `euring`, `site`, `count` og `year`.
+Det valgfrie databaseuttrekket filtrerer og avkorter tellinger før denne filen skrives.
+Shell-koden utleder nulltellinger og manglende verdier fra inputens arts-, rute- og
+årskombinasjoner. SQL-grunnlaget bruker 0 for nulltelling og −1 for utelatt/manglende
+data; disse kodene overføres ikke direkte gjennom filteret for positive tellinger.
 
-| Fil | Innhold og format | Brukes av |
-| --- | --- | --- |
-| [Faktisk filnavn] | [Tellinger per rute, år og art; format, tegnsett og skilletegn] | [Skript/verktøy] |
-| [Øvrige nødvendige filer] | [Innhold og format] | [Skript/verktøy] |
-
-- **Dataversjon og uttrekksdato:** [Versjon, faktisk uttrekksdato og tidsdekning].
-- **Databeskrivelse:** [Navn på dokument i dataleveransen, eller beskrivelse her av kolonner, enheter, kodeverk, manglende verdier og koblinger].
-- **Inputversjon for analysen:** [Identifikator for den konkrete leveransen som ble brukt].
-
-Nulltellinger og manglende tellinger er forskjellige og skal håndteres som beskrevet i databeskrivelsen. Analysegrunnlaget skal ikke generelt filtreres til bare `Count > 0`. Eventuelle koder som `-1` forklares for det leverte formatet.
-
-- **Output**: Artsindekser, trendresultater og flerartsindekser med tilhørende usikkerhetsmål.
-- **Resultatfiler og tilgang:** [Filnavn, formater og leveranselenke eller annen tilgangsvei].
-- **Referanseår og artsgrupper:** [Verdier som brukes, eller henvisning til de aktuelle skriptene/filene].
+Artsresultater skrives under `TRIM_Files/`. Combine-resultater og habitatvise
+MSI-tabeller og figurer skrives under `Combine_2.0/output/`.
+Data og genererte resultater holdes utenfor Git. D1 og D2 er separate dataprodukter
+og erstatter ikke automatisk analyseinput.
 
 ## 6. Installasjon / Kjøring
 
-### Klargjøring i NINAs database
+Kjør hovedskriptet **seksjonsvis**, fra en arbeidskopi med prosjektroten som arbeidsmappe.
 
-1. Kontroller at kvalitetssikringen er avsluttet og at SQL-skriptet kjøres mot riktig database.
-2. Sett siste dataår til 2026 i `sql/prepare-analysis-data.sql`, og kjør skriptet. Skriptet endrer analysetabeller og krever nødvendige skrivetilganger.
-3. Eksporter nødvendige data med [eksportskript og eventuelle formateringsskript]. Bevar filene som brukes til den endelige analysen, og lever disse gjennom Dataleveranser.
+1. Legg inputfilene på plass og installer R-pakkene. Kjør seksjon 0.
+   Standard er `download_from_database <- FALSE` og `analysis_year <- 2026L`.
+2. Kjør seksjon 2 og 3 for artsindeksene. `createandclean()` sletter og oppretter
+   `TRIM_Files/02_Inputs/`, `03_Outputs/` og `04_ONLT/` på nytt.
+3. Kjør seksjon 4. Den kopierer artsfiler til `data_forest/`, `data_farmland/` og
+   `data_mountain/` under `Combine_2.0/`.
+4. Sett `IndexName` til `Forest`, `Farmland` eller `Mountain`. Følg tabellen nedenfor.
+   Ved bytte av habitat: endre verdien uten å kjøre hele oppsettet eller artsanalysen på nytt.
 
-Denne delen krever NINAs database. Analysene nedenfor skal kunne kjøres fra de leverte filene uten databasetilgang.
+| Habitat | Input og seksjoner etter artsberegningen | MSI-referanseår i koden |
+|---|---|---:|
+| Skog | Klargjør `Combine_2.0/data/` med skogartenes historiske filer (kode 62) og filer fra `data_forest/` (kode 63). Kjør 5 og 7. | 1996 |
+| Jordbrukslandskap | Klargjør samme arbeidsmappe med jordbruksartenes historiske filer og filer fra `data_farmland/`. Kjør 5 og 7. | 1996 |
+| Fjell | Kjør 6 og 7, deretter eventuelt 8 for fjellfiguren. Bruker `Trimind_mountain.csv`; Combine hoppes over. | 2008 |
 
-### Analyse fra leverte filer
+`Combine_2.0/data/` skal bare inneholde filer for habitatet som kjøres. Ta vare på
+resultatene fra hver kjøring og fjern tidligere genererte Combine-filer fra
+arbeidsmappene før neste habitat. Behold inputarkivet og allerede lagrede
+habitatresultater; ikke slett hele `output/` med resultatmappen i.
 
-1. Last ned analysegrunnlaget angitt i punkt 5, og plasser filene i [lokal mappe eller relativ filsti].
-2. Installer programvareversjonene angitt i punkt 3, og gjenopprett analysemiljøet med [kommando eller konkret instruksjon for miljøfilen].
-3. Kjør [formateringsskript, dersom nødvendig] med [parametere].
-4. Kjør [skript/kommando for artsindekser] med [modellinnstillinger og referanseår]. Eventuelle manuelle trinn i rtrim-shell beskrives her: [trinn og innstillinger].
-5. Beregn flerartsindekser med [skript eller konkrete trinn i MSI-tool], med [artsgrupper og innstillinger].
-6. Resultatene lagres i [plassering] og tilsvarer filene oppgitt under Output.
+Ved nytt databaseuttrekk kjøres SQL-klargjøringen separat først. Sett deretter
+miljøvariabelen `TOV_SQL_SERVER`, aktiver `download_from_database` og kjør seksjon 1.
+Bruk nødvendig database-/ODBC-tilgang; passord skal ikke lagres i kode.
 
-- **Kodeversjon brukt:** [Commit-ID eller annen entydig kodeversjon].
-- **Kjøredato:** [Dato for den endelige kjøringen].
+Pakken er gjennomgått statisk, men ikke kontrollkjørt mot resultatleveransen.
+MSI bruker 10 000 simuleringer uten fast seed i hovedskriptet, slik at nye kjøringer
+kan gi noe forskjellige tall. Beregningsformlene og simuleringsinnstillingene er bevart.
 
 ## 7. Lisens / Rettigheter
 
-Se [**LICENSE**-filen](LICENSE) for mer informasjon.
+Behold [LICENSE](LICENSE) og opphavsrettsmerknadene i kildekoden. Tredjepartskode
+følger sine egne vilkår; repoets lisens erstatter ikke disse.
 
-Ved gjenbruk av kode fra NINA-repoet beholdes relevante opphavsretts- og lisensmerknader. Eventuelle forskjeller mellom lisensene må avklares. Eksterne verktøy følger sine egne lisenser. Bruksvilkår og eventuelle tilgangsbegrensninger for data dokumenteres i dataleveransen; D2-lisensen gjelder ikke automatisk andre analysefiler eller presise lokalitetsdata.
-​‌
+BirdLife Norge eier de historiske dataene. Filene er oversendt Miljødirektoratet
+med godkjenning og holdes utenfor GitHub. Øvrige datas bruksvilkår følger den
+separate dataleveransen.

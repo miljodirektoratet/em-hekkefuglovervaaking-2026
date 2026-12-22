@@ -29,8 +29,8 @@ This script modifies and rebuilds analysis tables. It should only be run
 against the intended project database after the annual quality assurance
 process has been completed.
 
-External analysis software such as RTRIM/rtrim-shell is not included in
-this repository.
+The R analysis workflow and its supporting functions are supplied in
+this repository; input data and results are delivered separately.
 
 Documentation
 -------------
@@ -375,5 +375,5 @@ update ImportData_TOVI
 set Ant=-1
 where år=@CurrentYear
 
---17. AVKLARING: Kontroller om VIEW RuteGodkjentStatusAlleAarGrid krever manuell oppdatering for nytt år.
+-- Årsavhengige visninger i den operative databasen vedlikeholdes separat.
 --SLUTT
