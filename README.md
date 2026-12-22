@@ -58,10 +58,10 @@ Utvalget er beskrevet i den separat leverte `Hekkefugl_supplering_nye_arter_2026
 
 ## 3. Forutsetninger / Dependencies
 
-Windows med **R 4.4.3 (2025-02-28 ucrt)**. Diego oppgir **RStudio 2026.12.0**.
+Windows med **R 4.4.3 (2025-02-28 ucrt)**.
 Combine bruker PowerShell til ZIP-eksport.
 
-Følgende pakkeversjoner er oppgitt i Diegos kommenterte R-skript:
+Følgende pakkeversjoner er oppgitt i R-skript:
 
 | Pakke | Versjon | Bruk i den ryddede arbeidsflyten |
 |---|---|---|
@@ -94,7 +94,7 @@ ChatGPT er brukt til dokumentasjon og teknisk klargjøring av filstier og kjøre
 | `sql/ipt/` | Visningsdefinisjoner for D2-publisering via IPT/GBIF |
 | `sql/delivery-2026-v1.md` | Opplysninger fra den mottatte SQL-kjøreloggen |
 | `INPUT_FILES.md` | Inputfiler og plasseringer |
-| `CHANGES.md` | Tilpasninger av kodepakken |
+
 
 SQL-klargjøringen bygger opp `TrimSites` og `TrimResults` og oppdaterer også
 hjelpetabeller for år, HFT og TOV-I. Den avhenger av eksisterende databaseskjema,
